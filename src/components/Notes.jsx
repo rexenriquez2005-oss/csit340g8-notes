@@ -74,19 +74,29 @@ function Notes() {
       }
       const newNote = await res.json()
       setNotes([...notes, newNote])
-      setForm({ title: '', body: '' })
+      setFormData({ title: "", body: "" })
       titleRef.current.focus()
     } catch (err) {
       setError(err.message)
     }
   }
 
-  const handleDelete = useCallback(
-    (id) => {
-      setNotes(notes.filter((note) => note.id !== id));
-    },
-    [notes],
-  );
+    const handleDelete = useCallback(async (id) => {
+    try {
+      const res = await fetch(API_URL + '/notes/' + id, {
+        method: 'DELETE',
+      })
+      if (!res.ok) {
+        throw new Error('The server answered ' + res.status)
+      }
+
+      setNotes((currentNotes) => currentNotes.filter((note) => note.id !== id))
+      setError('')
+    } catch (error) {
+      setError(error instanceof Error ? error.message : String(error))
+    }
+  }, [])
+
   return (
     <div className="grid min-h-screen grid-cols-[420px_1fr]">
       <aside className="sticky top-0 flex h-screen flex-col gap-5 bg-white px-8 py-9 shadow-[0_2px_4px_0_rgba(0,0,0,0.2),0_25px_50px_0_rgba(0,0,0,0.1)]">
