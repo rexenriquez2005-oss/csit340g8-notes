@@ -56,22 +56,29 @@ function Notes() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const trimmedTitle = formData.title.trim();
-    const trimmedBody = formData.body.trim();
+    const title = formData.title.trim();
+    const body = formData.body.trim();
 
-    if (!trimmedTitle || !trimmedBody) return;
+    if (!title || !body) return;
 
-    const newNote = {
-      id: crypto.randomUUID(),
-      title: trimmedTitle,
-      body: trimmedBody,
-    };
-
-    setNotes([...notes, newNote]);
-    setFormData({ title: "", body: "" });
-    titleRef.current.focus();
+        try {
+      const res = await fetch(API_URL + '/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, body }),
+      })
+      if (!res.ok) {
+        throw new Error('The server answered ' + res.status)
+      }
+      const newNote = await res.json()
+      setNotes([...notes, newNote])
+      setForm({ title: '', body: '' })
+      titleRef.current.focus()
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   const handleDelete = useCallback(
@@ -147,7 +154,7 @@ function Notes() {
         </ul>
                 {loading && <p className="text-lg text-[#949494]">Loading notes...</p>}
         {error && <p className="text-lg text-[#b83f45]">{error}</p>}
-        {!loading && !error && visibleNotes.length === 0 && (
+        {!loading && !error && filteredNotes.length === 0 && (
           <p className="text-lg text-[#949494]">No notes found</p>
         )}
       </section>
